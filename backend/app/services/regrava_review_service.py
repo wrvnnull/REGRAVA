@@ -178,6 +178,7 @@ class RegravaReviewService:
                 "fields_type_changed": [],
                 "routes_removed": [],
             }
+            breaking_contract_changes_cnt = 0
 
             if base_py_files and head_py_files:
                 base_snapshot = self.contract_extractor.extract_from_files(
@@ -187,6 +188,7 @@ class RegravaReviewService:
                     head_py_files, revision=pr_context.get("head_ref")
                 )
                 comparison = self.contract_comparator.compare(base_snapshot, head_snapshot)
+                breaking_contract_changes_cnt = len(comparison.breaking_changes)
                 ts_analysis = self.ts_parser.parse_files(head_ts_files)
                 warnings.extend(ts_analysis.warnings)
 
@@ -243,6 +245,7 @@ class RegravaReviewService:
                 "affected_consumers_count": consumers_cnt,
                 "test_evidence_gaps": test_gaps_cnt,
                 "files_analyzed": len(files),
+                "breaking_contract_changes": breaking_contract_changes_cnt,
             }
 
             findings_dicts = [f.model_dump(mode="json") for f in all_findings]
