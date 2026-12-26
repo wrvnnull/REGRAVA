@@ -94,5 +94,5 @@ def test_regrava_review_job_persists_breaking_contract_changes(monkeypatch):
     )
 
     assert result["state"] == "already_reviewed"
-    assert captured["head_sha"] == "abc123headsha"
+    assert captured["summary"]["head_sha"] == "abc123headsha"
     assert captured["metrics"]["breaking_contract_changes"] == 1
