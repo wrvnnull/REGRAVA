@@ -78,7 +78,7 @@ class PRAnalysisService:
             extra_ts_files = await github_service.get_repository_frontend_files(
                 user_id=user_id,
                 repo_full_name=repo_name,
-                head_sha=pr_data.get("head_ref"),
+                head_sha=pr_data.get("head_sha") or pr_data.get("head_ref"),
             )
             head_ts_files.update(extra_ts_files)
 
@@ -88,11 +88,13 @@ class PRAnalysisService:
             "fields_type_changed": [],
             "routes_removed": [],
         }
+        breaking_contract_changes_cnt = 0
 
         if base_py_files and head_py_files:
             base_snapshot = self.contract_extractor.extract_from_files(base_py_files, revision=pr_data.get("base_ref"))
             head_snapshot = self.contract_extractor.extract_from_files(head_py_files, revision=pr_data.get("head_ref"))
             comparison = self.contract_comparator.compare(base_snapshot, head_snapshot)
+            breaking_contract_changes_cnt = len(comparison.breaking_changes)
 
             ts_analysis = self.ts_parser.parse_files(head_ts_files) if head_ts_files else self.ts_parser.parse_files({})
             warnings.extend(ts_analysis.warnings)
@@ -149,6 +151,7 @@ class PRAnalysisService:
             "affected_consumers_count": consumers_cnt,
             "test_evidence_gaps": test_gaps_cnt,
             "files_analyzed": len(files),
+            "breaking_contract_changes": breaking_contract_changes_cnt,
         }
 
         # Convert findings to JSON serializable dicts
