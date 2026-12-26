@@ -594,6 +594,7 @@ class GitHubService:
                     "state": pr_data["state"],
                     "base_ref": pr_data["base"]["ref"],
                     "head_ref": pr_data["head"]["ref"],
+            "head_sha": pr_data["head"]["sha"],
                     "created_at": pr_data["created_at"],
                     "changed_files_count": len(parsed_files),
                     "additions": pr_data.get("additions", 0),
